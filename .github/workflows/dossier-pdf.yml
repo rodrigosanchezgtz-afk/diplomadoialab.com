@@ -1,0 +1,52 @@
+name: PDF del dossier del Diplomado (precios y fechas al día)
+
+# Vuelve a generar el PDF descargable del dossier desde el flipbook, que lee precio, inicio, horario
+# y cierre de esta misma landing. Corre cada día a las 6:00 (hora CDMX), al cambiar el flipbook o la
+# landing, y a mano.
+on:
+  schedule:
+    - cron: '0 12 * * *'
+  push:
+    paths:
+      - 'index.html'
+      - 'dossier/index.html'
+      - 'dossier/escudo-leon.webp'
+      - '.github/dossier/dossier-pdf.mjs'
+      - '.github/workflows/dossier-pdf.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dossier-pdf-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Instalar navegador
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Servir el sitio y generar el PDF
+        run: |
+          python3 -m http.server 8080 >/dev/null 2>&1 &
+          sleep 2
+          FORZAR=no
+          if [ "${{ github.event_name }}" != "schedule" ]; then FORZAR=si; fi
+          node .github/dossier/dossier-pdf.mjs http://localhost:8080/dossier/ "$FORZAR"
+      - name: Guardar si cambió
+        run: |
+          git config user.name "PDF automático del dossier"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add dossier/dossier-diplomado-ia-lab.pdf dossier/datos-pdf.json
+          if git diff --cached --quiet; then echo "Nada que guardar."; exit 0; fi
+          git commit -m "PDF del dossier del Diplomado regenerado (precio, inicio y horario de la landing)"
+          git push

@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="Dossier ejecutivo del Diplomado IA Lab — Instituto de la IA. Edición marzo 2027. Modalidad híbrida. Aprende el futuro." />
+<link rel="icon" href="data:," />
+<title>Dossier — Diplomado IA Lab · Instituto de la IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --navy:#020818;
+    --navy-2:#071c36;
+    --navy-3:#0c2846;
+    --indigo:#00e5ff;
+    --indigo-lt:#a5f3ff;
+    --indigo-dim:#2dd4ff;
+    --platinum:#E8EAF6;
+    --muted:#aabdcc;
+    --faint:#7f95a8;
+    --line:rgba(0,229,255,.18);
+    --line-soft:rgba(0,229,255,.10);
+    --card:rgba(0,229,255,.06);
+    --wa:#22c05e;
+    --serif:"Fraunces", Georgia, serif;
+    --sans:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    font-family:var(--sans);
+    color:var(--platinum);
+    background:
+      radial-gradient(1100px 600px at 85% -10%, rgba(0,229,255,.16), transparent 60%),
+      radial-gradient(900px 700px at -10% 110%, rgba(11,27,94,.9), transparent 60%),
+      var(--navy);
+    overflow-x:hidden;
+  }
+  button, a{ -webkit-tap-highlight-color: transparent; }
+  :focus-visible{ outline:2px solid var(--indigo-lt); outline-offset:3px; border-radius:4px; }
+
+  .app{ max-width:1060px; margin:0 auto; padding:18px 20px 40px; }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:6px 2px 16px;
+  }
+  .brand{ display:flex; align-items:center; gap:12px; min-width:0; }
+  .brand svg{ flex:none; }
+  .brand .b-name{ font-family:var(--serif); font-weight:600; font-size:17px; letter-spacing:.01em; white-space:nowrap; }
+  .brand .b-sub{ font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--faint); margin-top:2px; }
+  .toolbar .t-count{ font-size:13px; color:var(--muted); font-weight:600; white-space:nowrap; }
+  .toolbar .t-count strong{ color:var(--platinum); font-variant-numeric:tabular-nums; }
+
+  /* ---------- Stage ---------- */
+  .stage-wrap{ display:flex; align-items:stretch; gap:14px; }
+  .side-arrow{
+    flex:none; align-self:center;
+    width:48px; height:64px; border-radius:10px;
+    background:rgba(0,229,255,.08); border:1px solid var(--line);
+    color:var(--indigo-lt); font-size:22px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:background .2s ease, transform .2s ease;
+  }
+  .side-arrow:hover{ background:rgba(0,229,255,.18); }
+  .side-arrow:disabled{ opacity:.28; cursor:default; }
+  .side-arrow:disabled:hover{ background:rgba(0,229,255,.08); }
+
+  .stage{
+    position:relative; flex:1; min-width:0;
+    height:clamp(540px, calc(100dvh - 235px), 800px);
+    border-radius:14px;
+    background:linear-gradient(155deg, var(--navy-2) 0%, var(--navy) 55%, #01050f 100%);
+    border:1px solid var(--line);
+    box-shadow:0 30px 80px rgba(0,0,10,.55), inset 0 1px 0 rgba(232,234,246,.06);
+    overflow:hidden;
+  }
+  .stage::before{ /* spine */
+    content:""; position:absolute; top:0; bottom:0; left:0; width:5px; z-index:5;
+    background:linear-gradient(180deg, transparent, rgba(0,229,255,.35), transparent);
+    pointer-events:none;
+  }
+  .page{
+    position:absolute; inset:0;
+    padding:52px 60px;
+    overflow-y:auto; overflow-x:hidden;
+    display:none;
+    scrollbar-width:thin; scrollbar-color:rgba(0,229,255,.4) transparent;
+  }
+  .page::-webkit-scrollbar{ width:5px; }
+  .page::-webkit-scrollbar-thumb{ background:rgba(0,229,255,.35); border-radius:3px; }
+  .page.active{ display:block; }
+
+  @keyframes inNext{ from{ opacity:0; transform:perspective(1500px) rotateY(13deg) translateX(34px);} to{ opacity:1; transform:none;} }
+  @keyframes outNext{ from{ opacity:1;} to{ opacity:0; transform:perspective(1500px) rotateY(-10deg) translateX(-30px);} }
+  @keyframes inPrev{ from{ opacity:0; transform:perspective(1500px) rotateY(-13deg) translateX(-34px);} to{ opacity:1; transform:none;} }
+  @keyframes outPrev{ from{ opacity:1;} to{ opacity:0; transform:perspective(1500px) rotateY(10deg) translateX(30px);} }
+  .page.enter-next{ animation:inNext .48s cubic-bezier(.22,.8,.3,1) both; display:block; }
+  .page.leave-next{ animation:outNext .48s cubic-bezier(.22,.8,.3,1) both; display:block; }
+  .page.enter-prev{ animation:inPrev .48s cubic-bezier(.22,.8,.3,1) both; display:block; }
+  .page.leave-prev{ animation:outPrev .48s cubic-bezier(.22,.8,.3,1) both; display:block; }
+
+  .edge{ position:absolute; top:0; bottom:0; width:9%; z-index:6; cursor:pointer; }
+  .edge.left{ left:0; } .edge.right{ right:0; }
+  .edge:hover{ background:linear-gradient(90deg, rgba(0,229,255,.10), transparent); }
+  .edge.right:hover{ background:linear-gradient(-90deg, rgba(0,229,255,.10), transparent); }
+
+  /* ---------- Page shared ---------- */
+  .p-kicker{
+    display:flex; align-items:center; gap:12px;
+    font-size:11px; font-weight:700; letter-spacing:.26em; text-transform:uppercase; color:var(--indigo-dim);
+    margin-bottom:22px;
+  }
+  .p-kicker::after{ content:""; flex:1; height:1px; background:var(--line-soft); }
+  .p-kicker .n{ font-family:var(--serif); font-size:15px; letter-spacing:0; color:var(--indigo-lt); }
+  h1,h2{ font-family:var(--serif); font-weight:500; line-height:1.08; margin:0; }
+  h2{ font-size:clamp(30px, 4.4vw, 44px); letter-spacing:-.01em; }
+  h2 em{ font-style:italic; color:var(--indigo-lt); }
+  .lead{ font-size:clamp(16px, 2vw, 18.5px); line-height:1.65; color:var(--muted); max-width:56ch; }
+  .lead strong{ color:var(--platinum); font-weight:700; }
+  p{ line-height:1.65; }
+
+  .seal{
+    display:inline-flex; align-items:center; gap:9px;
+    border:1px solid var(--line); border-radius:999px;
+    padding:8px 16px; font-size:11px; font-weight:800; letter-spacing:.24em; text-transform:uppercase; color:var(--indigo-lt);
+    background:rgba(0,229,255,.06);
+  }
+  .seal .dot{ width:6px; height:6px; border-radius:50%; background:var(--indigo); flex:none; }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:10px;
+    min-height:50px; padding:13px 26px; border-radius:10px;
+    font-family:var(--sans); font-size:15.5px; font-weight:800; text-decoration:none; cursor:pointer;
+    border:1px solid transparent; transition:transform .18s ease, background .18s ease, border-color .18s ease;
+  }
+  .btn-wa{ background:var(--wa); color:#04160a; }
+  .btn-wa:hover{ background:#2bd06a; }
+  .btn-ghost{ background:transparent; color:var(--platinum); border-color:var(--line); }
+  .btn-ghost:hover{ border-color:var(--indigo); background:rgba(0,229,255,.08); }
+
+  /* ---------- Portada ---------- */
+  .cover{ display:flex; flex-direction:column; align-items:center; text-align:center; justify-content:center; min-height:100%; padding:10px 0; }
+  .cover .shield{ margin-bottom:26px; filter:drop-shadow(0 10px 34px rgba(0,229,255,.35)); }
+  .cover h1{ font-size:clamp(52px, 9vw, 92px); font-weight:400; letter-spacing:-.015em; margin:30px 0 6px; }
+  .cover h1 em{ font-style:italic; color:var(--indigo-lt); }
+  .cover .full-name{ font-family:var(--serif); font-size:clamp(19px, 2.8vw, 26px); font-weight:500; color:var(--platinum); max-width:30ch; line-height:1.35; margin-top:16px; }
+  .cover .positioning{ margin-top:14px; font-size:clamp(14.5px, 2vw, 17px); color:var(--muted); font-style:italic; font-family:var(--serif); }
+  .cover .cover-meta{
+    margin-top:34px; display:flex; flex-wrap:wrap; justify-content:center; gap:10px 0;
+    font-size:12.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--indigo-lt);
+  }
+  .cover .cover-meta span{ padding:0 16px; }
+  .cover .cover-meta span + span{ border-left:1px solid var(--line); }
+  .cover .cover-foot{ margin-top:40px; font-size:12px; letter-spacing:.3em; text-transform:uppercase; color:var(--faint); }
+
+  /* ---------- Manifiesto ---------- */
+  .big-quote{ font-family:var(--serif); font-size:clamp(30px, 4.6vw, 46px); line-height:1.22; font-weight:400; max-width:22ch; }
+  .big-quote em{ color:var(--indigo-lt); font-style:italic; }
+  .pain{
+    margin-top:34px; border:1px solid var(--line-soft); border-radius:12px; background:var(--card);
+    padding:26px 28px; max-width:640px;
+  }
+  .pain h3{ margin:0 0 10px; font-size:13px; letter-spacing:.2em; text-transform:uppercase; color:var(--indigo-lt); font-weight:800; }
+  .pain p{ margin:0; color:var(--muted); font-size:16px; }
+  .pain p strong{ color:var(--platinum); }
+  .directs{ margin-top:30px; font-family:var(--serif); font-size:clamp(22px, 3.4vw, 30px); }
+  .directs span{ color:var(--indigo-lt); font-style:italic; }
+
+  /* ---------- Sistema / listas editoriales ---------- */
+  .sys-list{ list-style:none; margin:30px 0 0; padding:0; max-width:720px; }
+  .sys-list li{
+    display:grid; grid-template-columns:64px 1fr; gap:18px; align-items:baseline;
+    padding:19px 4px; border-top:1px solid var(--line-soft);
+  }
+  .sys-list li:last-child{ border-bottom:1px solid var(--line-soft); }
+  .sys-list .num{ font-family:var(--serif); font-size:26px; color:var(--indigo); font-style:italic; }
+  .sys-list h3{ margin:0 0 4px; font-family:var(--serif); font-size:clamp(20px, 2.6vw, 25px); font-weight:500; }
+  .sys-list p{ margin:0; color:var(--muted); font-size:15px; max-width:52ch; }
+
+  /* ---------- Ruta ---------- */
+  .route-list{ margin-top:30px; display:flex; flex-direction:column; gap:16px; max-width:720px; }
+  .route-item{
+    display:grid; grid-template-columns:86px 1fr; gap:20px; align-items:start;
+    border:1px solid var(--line-soft); border-radius:12px; background:var(--card); padding:24px 26px;
+  }
+  .route-item .roman{ font-family:var(--serif); font-size:40px; font-weight:300; color:var(--indigo-lt); line-height:1; }
+  .route-item .r-month{ font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--faint); font-weight:700; margin-top:6px; }
+  .route-item h3{ margin:0 0 6px; font-family:var(--serif); font-size:clamp(20px, 2.8vw, 26px); font-weight:500; }
+  .route-item p{ margin:0; color:var(--muted); font-size:15.5px; }
+  .route-note{ margin-top:22px; font-size:14px; color:var(--faint); font-style:italic; font-family:var(--serif); }
+
+  /* ---------- Formato ---------- */
+  .fmt-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:30px; max-width:760px; }
+  .fmt{
+    border:1px solid var(--line-soft); border-radius:12px; background:var(--card); padding:24px 26px;
+  }
+  .fmt .f-big{ font-family:var(--serif); font-size:clamp(30px, 4vw, 40px); color:var(--platinum); line-height:1.05; }
+  .fmt .f-big em{ color:var(--indigo-lt); font-style:italic; }
+  .fmt h3{ margin:0 0 8px; font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--indigo-lt); font-weight:800; }
+  .fmt p{ margin:8px 0 0; color:var(--muted); font-size:15px; }
+
+  /* ---------- Para quién ---------- */
+  .who-grid{ display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-top:30px; max-width:780px; }
+  .who h3{ font-family:var(--serif); font-size:21px; font-weight:500; margin:0 0 14px; }
+  .who ul{ list-style:none; margin:0; padding:0; }
+  .who li{ padding:11px 0 11px 26px; position:relative; color:var(--muted); font-size:15.5px; border-top:1px solid var(--line-soft); line-height:1.5; }
+  .who li:first-child{ border-top:none; }
+  .who li::before{ position:absolute; left:2px; top:11px; font-weight:800; }
+  .who.yes li::before{ content:"—"; color:var(--indigo); }
+  .who.no li{ color:var(--faint); }
+  .who.no li::before{ content:"×"; color:#e0655f; font-size:17px; top:9px; }
+  .elite{
+    margin-top:30px; max-width:780px; border-radius:12px; padding:24px 28px;
+    border:1px solid rgba(0,229,255,.4); background:linear-gradient(120deg, rgba(0,229,255,.14), rgba(0,229,255,.03));
+    display:flex; gap:20px; align-items:center; flex-wrap:wrap; justify-content:space-between;
+  }
+  .elite h3{ margin:0 0 4px; font-family:var(--serif); font-size:22px; font-weight:500; }
+  .elite p{ margin:0; color:var(--muted); font-size:15px; max-width:46ch; }
+  .elite .tag{ font-size:11px; font-weight:800; letter-spacing:.22em; text-transform:uppercase; color:var(--indigo-lt); border:1px solid var(--line); padding:8px 14px; border-radius:999px; white-space:nowrap; }
+
+  /* ---------- Docente ---------- */
+  .teacher{ display:grid; grid-template-columns:300px 1fr; gap:40px; margin-top:8px; align-items:start; }
+  .portrait{
+    border:1px solid var(--line); border-radius:12px; aspect-ratio:3/3.7;
+    background:
+      radial-gradient(300px 220px at 50% 0%, rgba(0,229,255,.22), transparent 70%),
+      linear-gradient(170deg, var(--navy-3), var(--navy) 70%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:28px; text-align:center;
+  }
+  .portrait .mono{ font-family:var(--serif); font-size:74px; font-weight:300; color:var(--indigo-lt); line-height:1; }
+  .portrait .p-role{ font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:var(--faint); line-height:1.9; }
+  .signature{ font-family:var(--serif); font-style:italic; font-size:27px; color:var(--platinum); }
+  .teacher h2{ margin-bottom:6px; }
+  .teacher .aka{ font-family:var(--serif); font-style:italic; color:var(--indigo-lt); font-size:19px; margin-bottom:18px; }
+  .proof{ display:flex; gap:14px; margin-top:28px; flex-wrap:wrap; }
+  .proof .stat{ border:1px solid var(--line-soft); background:var(--card); border-radius:12px; padding:18px 22px; min-width:170px; }
+  .proof .stat .v{ font-family:var(--serif); font-size:34px; color:var(--platinum); line-height:1; }
+  .proof .stat .v em{ color:var(--indigo-lt); font-style:normal; }
+  .proof .stat .l{ font-size:12.5px; color:var(--muted); margin-top:7px; font-weight:600; }
+
+  /* ---------- Inversión ---------- */
+  .price-row{ display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; margin-top:26px; }
+  .price-main{ font-family:var(--serif); font-size:clamp(52px, 8vw, 76px); font-weight:400; line-height:1; }
+  .price-main small{ font-size:.38em; color:var(--muted); font-family:var(--sans); font-weight:700; letter-spacing:.04em; }
+  .price-x{ font-family:var(--serif); font-style:italic; font-size:clamp(22px, 3.4vw, 30px); color:var(--indigo-lt); }
+  .price-total{ margin-top:10px; font-size:16px; color:var(--muted); }
+  .price-total strong{ color:var(--platinum); font-size:19px; }
+  .includes{ list-style:none; margin:28px 0 0; padding:0; max-width:640px; columns:2; column-gap:36px; }
+  .includes li{ padding:9px 0 9px 24px; position:relative; color:var(--muted); font-size:15.5px; break-inside:avoid; line-height:1.45; }
+  .includes li::before{ content:""; position:absolute; left:2px; top:17px; width:9px; height:5px; border-left:2px solid var(--indigo); border-bottom:2px solid var(--indigo); transform:rotate(-45deg); }
+  .includes li strong{ color:var(--platinum); }
+  .no-pay{
+    margin-top:28px; max-width:640px; border:1px dashed rgba(0,229,255,.5); border-radius:12px; padding:20px 24px;
+    font-size:15.5px; color:var(--muted); line-height:1.6;
+  }
+  .no-pay strong{ color:var(--indigo-lt); }
+  .cta-row{ display:flex; gap:14px; flex-wrap:wrap; margin-top:28px; }
+
+  /* ---------- Cierre ---------- */
+  .ruta-cards{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:28px; max-width:760px; }
+  .ruta-card{ border:1px solid var(--line-soft); border-radius:12px; background:var(--card); padding:22px 24px; }
+  .ruta-card .rc-tag{ font-size:11px; font-weight:800; letter-spacing:.22em; text-transform:uppercase; color:var(--indigo-lt); }
+  .ruta-card h3{ margin:8px 0 4px; font-family:var(--serif); font-size:23px; font-weight:500; }
+  .ruta-card p{ margin:0; color:var(--muted); font-size:14.5px; }
+  .ruta-card a{ color:var(--indigo-lt); font-weight:700; text-decoration:none; display:inline-block; padding:6px 0; margin-top:6px; font-size:14.5px; }
+  .ruta-card a:hover{ text-decoration:underline; }
+  .channels{ margin-top:32px; max-width:760px; }
+  .channels h3{ font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--faint); font-weight:800; margin:0 0 12px; }
+  .channels .ch-row{ display:flex; flex-wrap:wrap; gap:10px; }
+  .channels a{
+    display:inline-flex; align-items:center; min-height:40px; padding:9px 18px; border-radius:999px;
+    border:1px solid var(--line); color:var(--platinum); text-decoration:none; font-size:14px; font-weight:700;
+    transition:border-color .18s ease, background .18s ease;
+  }
+  .channels a:hover{ border-color:var(--indigo); background:rgba(0,229,255,.1); }
+  .closing{ margin-top:38px; text-align:left; }
+  .closing .motto{ font-family:var(--serif); font-size:clamp(26px, 4vw, 38px); line-height:1.25; max-width:24ch; }
+  .closing .motto em{ color:var(--indigo-lt); font-style:italic; }
+  .closing .sign{ margin-top:22px; }
+  .closing .sign .signature{ font-size:31px; }
+  .closing .sign .s-role{ font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--faint); margin-top:5px; }
+
+  /* ---------- Controls ---------- */
+  .progress{ height:3px; background:rgba(0,229,255,.14); border-radius:2px; margin-top:18px; overflow:hidden; }
+  .progress span{ display:block; height:100%; width:10%; background:var(--indigo); border-radius:2px; transition:width .45s cubic-bezier(.22,.8,.3,1); }
+  .controls{ display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:16px; }
+  .controls .mid{ display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; }
+  .nav-btn{
+    display:inline-flex; align-items:center; gap:9px; min-height:46px; padding:11px 20px;
+    border-radius:10px; border:1px solid var(--line); background:rgba(0,229,255,.06);
+    color:var(--platinum); font-family:var(--sans); font-size:14.5px; font-weight:700; cursor:pointer;
+    transition:background .18s ease, border-color .18s ease;
+  }
+  .nav-btn:hover{ background:rgba(0,229,255,.15); border-color:var(--indigo); }
+  .nav-btn:disabled{ opacity:.3; cursor:default; }
+  .nav-btn:disabled:hover{ background:rgba(0,229,255,.06); border-color:var(--line); }
+  .dots{ display:flex; gap:7px; align-items:center; }
+  .dots button{
+    width:30px; height:30px; border-radius:50%; border:none; background:transparent; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; padding:0;
+  }
+  .dots button i{ width:8px; height:8px; border-radius:50%; background:rgba(165,243,255,.3); display:block; transition:all .25s ease; }
+  .dots button.on i{ background:var(--indigo-lt); transform:scale(1.35); }
+  .counter{ font-size:13.5px; color:var(--muted); font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .counter strong{ color:var(--platinum); }
+  .hint{ text-align:center; font-size:12px; color:var(--faint); margin-top:12px; }
+
+  /* ---------- Mobile bar ---------- */
+  .mobilebar{
+    display:none; position:fixed; left:0; right:0; bottom:0; z-index:50;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(3,9,44,.92); backdrop-filter:blur(10px); border-top:1px solid var(--line);
+    align-items:center; gap:12px;
+  }
+  .mobilebar a{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:9px;
+    min-height:50px; border-radius:10px; background:var(--wa); color:#04160a;
+    font-weight:800; font-size:15.5px; text-decoration:none;
+  }
+  .mobilebar .mb-count{ font-size:12.5px; color:var(--muted); font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
+
+  @media (max-width:760px){
+    .app{ padding:12px 12px 110px; }
+    .brand .b-sub{ display:none; }
+    .brand .b-name{ font-size:15px; }
+    .toolbar .t-count{ display:none; }
+    .side-arrow{ display:none; }
+    .edge{ display:none; }
+    .stage{ height:calc(100dvh - 335px); min-height:430px; border-radius:12px; }
+    .page{ padding:30px 22px 36px; }
+    .fmt-grid, .who-grid, .ruta-cards{ grid-template-columns:1fr; }
+    .includes{ columns:1; }
+    .teacher{ grid-template-columns:1fr; gap:24px; }
+    .portrait{ aspect-ratio:auto; padding:30px 24px; }
+    .route-item{ grid-template-columns:58px 1fr; padding:20px; gap:14px; }
+    .route-item .roman{ font-size:30px; }
+    .sys-list li{ grid-template-columns:44px 1fr; gap:12px; }
+    .controls{ flex-wrap:wrap; row-gap:12px; }
+    .controls .mid{ order:-1; flex:1 1 100%; width:100%; }
+    .dots{ flex-wrap:wrap; justify-content:center; max-width:100%; }
+    .dots button{ width:26px; height:26px; }
+    .dots button i{ width:7px; height:7px; }
+    .nav-btn{ padding:11px 14px; font-size:13.5px; }
+    .nav-btn .nb-label{ display:none; }
+    .mobilebar{ display:flex; }
+    .hint{ display:none; }
+    .cover .cover-meta span{ padding:0 10px; }
+    .cover .shield{ width:82px; height:96px; margin-bottom:16px; }
+    .cover .seal{ font-size:10px; padding:7px 13px; letter-spacing:.18em; }
+    .cover h1{ font-size:46px; margin-top:18px; }
+    .cover .full-name{ font-size:18px; margin-top:10px; }
+    .cover .positioning{ font-size:14.5px; margin-top:10px; }
+    .cover .cover-meta{ margin-top:20px; font-size:11px; }
+    .cover .cover-foot{ margin-top:22px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .page.enter-next,.page.leave-next,.page.enter-prev,.page.leave-prev{ animation:none; }
+    .progress span{ transition:none; }
+    *{ scroll-behavior:auto !important; }
+  }
+
+  /* León, botón de PDF e impresión en A4 (agregado para diplomadoialab.com/dossier/) */
+  .shield-img{ object-fit:contain; display:inline-block; }
+  .cover img.shield{ height:auto; filter:drop-shadow(0 10px 34px rgba(0,229,255,.28)); }
+  .toolbar .t-right{ display:flex; align-items:center; gap:16px; }
+  .pdf-btn{ display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:999px;
+    background:linear-gradient(135deg,#a5f3ff 0%,#00e5ff 55%,#2dd4ff 100%); color:#020818; font-family:var(--sans); font-weight:800; font-size:13px;
+    text-decoration:none; white-space:nowrap; box-shadow:0 8px 22px rgba(0,229,255,.22); transition:transform .2s, box-shadow .2s; }
+  .pdf-btn svg{ width:17px; height:17px; flex:none; }
+  .pdf-btn:hover{ transform:translateY(-2px); box-shadow:0 12px 28px rgba(0,229,255,.32); }
+  .pdf-btn:focus-visible{ outline:2px solid var(--indigo-lt); outline-offset:3px; }
+  @media (max-width:760px){ .pdf-btn{ padding:9px 13px; font-size:12.5px; } .pdf-btn .pdf-long{ display:none; } .cover img.shield{ width:104px; } }
+  @page{ size:A4; margin:0; }
+  @media print{
+    html,body{ height:auto; background:var(--navy); }
+    body{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .toolbar, .controls, .progress, .hint, .mobilebar, .side-arrow, .edge{ display:none !important; }
+    .app{ max-width:none; margin:0; padding:0; }
+    .stage-wrap{ display:block; }
+    .stage{ position:static; height:auto; border:none; border-radius:0; box-shadow:none; overflow:visible; }
+    .stage::before{ display:none; }
+    .page{ position:relative; inset:auto; display:block !important; width:210mm; height:297mm; padding:18mm 16mm 14mm;
+      overflow:hidden; page-break-after:always; break-after:page; animation:none !important;
+      background:linear-gradient(155deg, var(--navy-2) 0%, var(--navy) 55%, #01050f 100%); }
+    .page:last-of-type{ page-break-after:auto; break-after:auto; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="toolbar">
+    <div class="brand">
+      <img class="shield-img" src="escudo-leon.webp" width="38" height="36" alt="" aria-hidden="true" />
+      <div>
+        <div class="b-name">Diplomado IA Lab</div>
+        <div class="b-sub">Dossier Ejecutivo · Instituto de la IA</div>
+      </div>
+    </div>
+    <div class="t-right">
+      <div class="t-count">Página <strong id="tCur">1</strong> de 10</div>
+      <a class="pdf-btn" href="dossier-diplomado-ia-lab.pdf" download="Dossier-Diplomado-IA-Lab.pdf" aria-label="Descargar el dossier en PDF">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Descargar <span class="pdf-long">dossier en </span>PDF</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="stage-wrap">
+    <button class="side-arrow" id="sidePrev" aria-label="Página anterior">‹</button>
+
+    <div class="stage" id="stage" role="region" aria-label="Dossier del Diplomado IA Lab" aria-roledescription="flipbook">
+
+      <!-- ============ PÁGINA 1 · PORTADA ============ -->
+      <section class="page active" aria-label="Página 1: Portada">
+        <div class="cover">
+          <img class="shield shield-img" src="escudo-leon.webp" width="150" height="142" alt="Escudo del León del Instituto de la IA" />
+          <span class="seal"><span class="dot"></span> Diplomado Oficial · Instituto de la IA</span>
+          <h1>Aprende<br />el <em>futuro.</em></h1>
+          <p class="full-name">Diplomado IA Lab — Inteligencia Artificial Aplicada a tu Negocio</p>
+          <p class="positioning">«El diplomado de IA más completo y avanzado de Latinoamérica.»</p>
+          <div class="cover-meta">
+            <span data-d="edicion">Edición marzo 2027</span>
+            <span>Híbrido</span>
+            <span>6 meses</span>
+          </div>
+          <p class="cover-foot">Dossier Ejecutivo</p>
+        </div>
+      </section>
+
+      <!-- ============ PÁGINA 2 · MANIFIESTO ============ -->
+      <section class="page" aria-label="Página 2: Manifiesto">
+        <div class="p-kicker"><span class="n">02</span> Manifiesto</div>
+        <p class="big-quote">En 6 meses sales operando tu negocio con un <em>sistema de IA completo</em>.</p>
+        <p class="lead" style="margin-top:26px;">Sin experiencia previa ni perfil técnico. No aprendes herramientas sueltas: <strong>construyes el sistema que opera contigo</strong> — y sales dirigiéndolo.</p>
+        <div class="pain">
+          <h3>El problema que resolvemos</h3>
+          <p>Hay negocios donde <strong>todo depende de una sola persona</strong>: atiende, cotiza, da seguimiento, crea el contenido y ordena la operación. Si esa persona se detiene, el negocio se detiene. Este diplomado existe para terminar con eso.</p>
+        </div>
+        <p class="directs">Tú diriges. <span>La IA ejecuta.</span></p>
+      </section>
+
+      <!-- ============ PÁGINA 3 · EL SISTEMA ============ -->
+      <section class="page" aria-label="Página 3: El sistema">
+        <div class="p-kicker"><span class="n">03</span> El sistema</div>
+        <h2>Una empresa inteligente se compone de <em>seis piezas</em></h2>
+        <p class="lead" style="margin-top:16px;">Al concluir, tu negocio no se mide por cuántas personas tiene, sino por cuánta inteligencia tiene operando. Estas son las seis piezas que instalas, una a una:</p>
+        <ol class="sys-list">
+          <li><span class="num">01</span><div><h3>Agentes</h3><p>Tu equipo digital: atiende, responde y da seguimiento a tus clientes sin que tengas que estar presente.</p></div></li>
+          <li><span class="num">02</span><div><h3>Automatización</h3><p>Las tareas repetitivas de tu operación, ejecutándose solas, todos los días, sin errores de olvido.</p></div></li>
+          <li><span class="num">03</span><div><h3>Datos</h3><p>La información de tu negocio, ordenada y convertida en decisiones claras en lugar de pendientes sueltos.</p></div></li>
+          <li><span class="num">04</span><div><h3>Contenido</h3><p>Tu presencia y tu marketing producidos de forma constante: tu negocio comunica aunque tú estés operando.</p></div></li>
+          <li><span class="num">05</span><div><h3>Prospección y CRM</h3><p>Clientes que llegan, se atienden y reciben seguimiento. Ninguna oportunidad se pierde por falta de respuesta.</p></div></li>
+          <li><span class="num">06</span><div><h3>Segundo cerebro</h3><p>Todo el conocimiento de tu negocio — procesos, criterios, experiencia — organizado y consultable al instante.</p></div></li>
+        </ol>
+      </section>
+
+      <!-- ============ PÁGINA 4 · RUTA I–III ============ -->
+      <section class="page" aria-label="Página 4: La ruta, módulos 1 a 3">
+        <div class="p-kicker"><span class="n">04</span> La ruta · Primera mitad</div>
+        <h2>Seis meses, <em>seis movimientos</em></h2>
+        <p class="lead" style="margin-top:16px;">Un módulo por mes. Primero entiendes el momento y creas; después, construyes el sistema.</p>
+        <div class="route-list">
+          <div class="route-item">
+            <div><div class="roman">I</div><div class="r-month">Mes 1</div></div>
+            <div><h3>Era Exponencial</h3><p>Entiendes la magnitud del cambio que ya está en curso y por qué la IA es la infraestructura del presente, no una moda.</p></div>
+          </div>
+          <div class="route-item">
+            <div><div class="roman">II</div><div class="r-month">Mes 2</div></div>
+            <div><h3>Viaje multimodal y agentes</h3><p>Recorres todo lo que la IA puede crear — texto, imagen, audio, video — y pones a tus primeros agentes a trabajar.</p></div>
+          </div>
+          <div class="route-item">
+            <div><div class="roman">III</div><div class="r-month">Mes 3</div></div>
+            <div><h3>Multimodalidad y Marketing Digital</h3><p>Tu contenido y tus campañas dejan de depender de tu tiempo: produces a escala con dirección estratégica.</p></div>
+          </div>
+        </div>
+        <p class="route-note">La segunda mitad de la ruta — la construcción del sistema — está en la página siguiente.</p>
+      </section>
+
+      <!-- ============ PÁGINA 5 · RUTA IV–VI ============ -->
+      <section class="page" aria-label="Página 5: La ruta, módulos 4 a 6">
+        <div class="p-kicker"><span class="n">05</span> La ruta · Segunda mitad</div>
+        <h2>De crear con IA a <em>operar con IA</em></h2>
+        <p class="lead" style="margin-top:16px;">Aquí no aprendes solo a que un agente te conteste: aprendes a que tu agente <strong>opere para ti</strong>.</p>
+        <div class="route-list">
+          <div class="route-item">
+            <div><div class="roman">IV</div><div class="r-month">Mes 4</div></div>
+            <div><h3>Aplicación y generación inteligente</h3><p>El bloque Muse: construyes con tu agente las piezas centrales del sistema que operará tu negocio.</p></div>
+          </div>
+          <div class="route-item">
+            <div><div class="roman">V</div><div class="r-month">Mes 5</div></div>
+            <div><h3>Multimodalidad aplicada</h3><p>Todo lo aprendido, aplicado a tu operación real: tus procesos, tus clientes, tu contenido.</p></div>
+          </div>
+          <div class="route-item">
+            <div><div class="roman">VI</div><div class="r-month">Mes 6</div></div>
+            <div><h3>Sistema y ejecución</h3><p>Tu sistema completo queda en marcha. Lo presentas, lo defiendes y sales operándolo.</p></div>
+          </div>
+        </div>
+        <p class="route-note">Aquí no aprendes herramientas. Creas tu propio sistema.</p>
+      </section>
+
+      <!-- ============ PÁGINA 6 · EL FORMATO ============ -->
+      <section class="page" aria-label="Página 6: El formato">
+        <div class="p-kicker"><span class="n">06</span> El formato</div>
+        <h2>Modalidad <em>híbrida</em>, ritmo real</h2>
+        <p class="lead" style="margin-top:16px;">Clases en línea en vivo + plataforma. Cada sesión queda grabada: avanzas en vivo con tu grupo y repasas cuando lo necesites.</p>
+        <div class="fmt-grid">
+          <div class="fmt">
+            <h3>Sesiones</h3>
+            <div class="f-big">50 <em>sesiones</em></div>
+            <p>49 clases + sesión de cierre, de 2 horas cada una. 100 horas de formación en vivo.</p>
+          </div>
+          <div class="fmt">
+            <h3>Ritmo</h3>
+            <div class="f-big">2 <em>por semana</em></div>
+            <p>Sesiones <span data-d="dias">martes y viernes</span>, <span data-d="hora">18:00–20:00</span>. Arranque oficial: <span data-d="inicio-largo">martes 2 de marzo de 2027</span>. Aproximadamente 25 semanas de trabajo continuo: tiempo real para implementar entre sesión y sesión.</p>
+          </div>
+          <div class="fmt">
+            <h3>Plataforma</h3>
+            <div class="f-big">24 / 7 <em>para ti</em></div>
+            <p>Todas las grabaciones y materiales disponibles en plataforma para tu repaso, a tu ritmo.</p>
+          </div>
+          <div class="fmt">
+            <h3>Al concluir</h3>
+            <div class="f-big">Certificado</div>
+            <p>Certificado del Instituto de la IA al concluir el programa y presentar tu sistema en operación.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PÁGINA 7 · PARA QUIÉN ============ -->
+      <section class="page" aria-label="Página 7: Para quién es">
+        <div class="p-kicker"><span class="n">07</span> Para quién</div>
+        <h2>Diseñado para <em>personas y negocios</em>, no para perfiles técnicos</h2>
+        <div class="who-grid">
+          <div class="who yes">
+            <h3>Es para ti si…</h3>
+            <ul>
+              <li>Tienes o diriges un negocio y la operación depende demasiado de ti.</li>
+              <li>No tienes perfil técnico ni experiencia previa con tecnología — y no la necesitas.</li>
+              <li>Quieres dirigir un sistema de IA, no coleccionar herramientas.</li>
+              <li>Eres egresado de IA Intensiva y quieres el siguiente nivel: operar con IA.</li>
+            </ul>
+          </div>
+          <div class="who no">
+            <h3>No es para ti si…</h3>
+            <ul>
+              <li>Buscas teoría para ver y olvidar, sin implementar nada.</li>
+              <li>Esperas que el sistema se construya solo, sin dirigirlo tú.</li>
+              <li>Solo quieres «probar» la IA sin comprometerte con tu negocio.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="elite">
+          <div>
+            <h3>Élite IA — la continuación</h3>
+            <p>Al egresar, el camino sigue: Élite IA es el nivel avanzado de acompañamiento y operación, reservado a quienes ya traen su sistema en marcha.</p>
+          </div>
+          <span class="tag">Exclusivo para egresados</span>
+        </div>
+      </section>
+
+      <!-- ============ PÁGINA 8 · DOCENTE ============ -->
+      <section class="page" aria-label="Página 8: Tu docente">
+        <div class="p-kicker"><span class="n">08</span> Tu docente</div>
+        <div class="teacher">
+          <div class="portrait">
+            <img class="shield-img" src="escudo-leon.webp" width="88" height="83" alt="Escudo del León del Instituto de la IA" />
+            <div class="mono">RS</div>
+            <div class="p-role">Director<br />Instituto de la IA</div>
+            <div class="signature">Rodrigo Sánchez</div>
+          </div>
+          <div>
+            <h2>Rodrigo Sánchez Gutiérrez</h2>
+            <p class="aka">«Rodrigo de la IA»</p>
+            <p class="lead">Director del Instituto de la IA. No delega el diplomado: <strong>imparte personalmente las 50 sesiones</strong>, en vivo, acompañando la construcción del sistema de cada alumno hasta verlo operar.</p>
+            <p class="lead" style="margin-top:14px;">Su método nace de operar negocios reales con IA todos los días: lo que enseña es lo que él mismo dirige en su propia operación.</p>
+            <div class="proof">
+              <div class="stat"><div class="v">+2,500</div><div class="l">alumnos formados en el Instituto</div></div>
+              <div class="stat"><div class="v">4.9<em>/5</em></div><div class="l">valoración media de sus programas</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PÁGINA 9 · INVERSIÓN ============ -->
+      <section class="page" aria-label="Página 9: Inversión y apartado">
+        <div class="p-kicker"><span class="n">09</span> Inversión</div>
+        <h2>Inversión de la <em data-d="edicion-min">edición marzo 2027</em></h2>
+        <div class="price-row">
+          <div class="price-main"><span data-d="precio">$2,900</span> <small>MXN / MES</small></div>
+          <div class="price-x">× 6 meses</div>
+        </div>
+        <p class="price-total">Total del programa: <strong><span data-d="total">$17,400</span> MXN</strong></p>
+        <ul class="includes">
+          <li><strong>50 sesiones en vivo</strong> de 2 horas con Rodrigo</li>
+          <li><strong>Grabaciones en plataforma</strong> para tu repaso</li>
+          <li><strong>Construcción guiada</strong> de tu sistema de IA completo</li>
+          <li><strong>Certificado</strong> del Instituto de la IA al concluir</li>
+          <li><strong>Acompañamiento</strong> durante los 6 meses del programa</li>
+          <li><strong>Acceso a Élite IA</strong> como egresado, al concluir</li>
+        </ul>
+        <div class="no-pay">
+          <strong>Hoy no se cobra nada.</strong> El apartado de esta edición es <strong>sin pago</strong>: reservas tu lugar por WhatsApp y la inscripción con pago abre próximamente. Cierre de inscripción: <span data-d="cierre">1 de marzo de 2027</span>. Sin cargos ocultos y sin enlaces de pago en este dossier.
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-wa" href="https://wa.me/523339547736?text=Hola%2C%20quiero%20apartar%20mi%20lugar%20en%20el%20Diplomado%20IA%20Lab%20(edici%C3%B3n%20marzo%202027)." target="_blank" rel="noopener">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
+            Apartar mi lugar por WhatsApp
+          </a>
+          <a class="btn btn-ghost" href="https://diplomadoialab.com" target="_blank" rel="noopener">diplomadoialab.com</a>
+        </div>
+      </section>
+
+      <!-- ============ PÁGINA 10 · CIERRE ============ -->
+      <section class="page" aria-label="Página 10: Cierre y canales oficiales">
+        <div class="p-kicker"><span class="n">10</span> Sigue la ruta</div>
+        <h2>El Diplomado es la cima. <em>La ruta empieza antes.</em></h2>
+        <p class="lead" style="margin-top:14px;">Si hoy el Diplomado no es tu momento, la ruta del Instituto tiene dos entradas — y ambas te dejan listo para llegar aquí:</p>
+        <div class="ruta-cards">
+          <div class="ruta-card">
+            <div class="rc-tag">Paso 1 · Fundamentos</div>
+            <h3>IA Intensiva</h3>
+            <p>Inicia el <span data-d="int-inicio">4 de enero de 2027</span> · <span data-d="int-precio">$2,900</span> MXN</p>
+            <a href="https://iaintensiva.com" target="_blank" rel="noopener">iaintensiva.com</a>
+          </div>
+          <div class="ruta-card">
+            <div class="rc-tag">Paso 2 · Tu agente operando</div>
+            <h3>potencIA</h3>
+            <p>Inicia el <span data-d="pot-inicio">15 de enero de 2027</span> · <span data-d="pot-precio">$3,900</span> MXN</p>
+            <a href="https://potencia.iaintensiva.com" target="_blank" rel="noopener">potencia.iaintensiva.com</a>
+          </div>
+        </div>
+        <div class="channels">
+          <h3>Canales oficiales</h3>
+          <div class="ch-row">
+            <a href="https://www.youtube.com/@RodrigodelaIAcanal" target="_blank" rel="noopener">YouTube</a>
+            <a href="https://open.spotify.com/show/7sBs1ExG9V1kgLrHktLOtv" target="_blank" rel="noopener">Spotify</a>
+            <a href="https://www.instagram.com/rodrigodelaia_" target="_blank" rel="noopener">Instagram</a>
+            <a href="https://www.tiktok.com/@rodrigodelaia4" target="_blank" rel="noopener">TikTok</a>
+            <a href="https://www.facebook.com/Rodrigdelaia" target="_blank" rel="noopener">Facebook</a>
+            <a href="https://www.threads.net/@rodrigodelaia_" target="_blank" rel="noopener">Threads</a>
+            <a href="https://www.linkedin.com/in/rodrigo-de-la-ia-9b825b43" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="https://institutodelaia.com" target="_blank" rel="noopener">institutodelaia.com</a>
+          </div>
+        </div>
+        <div class="closing">
+          <p class="motto">La IA no se detiene.<br /><em>Tu evolución tampoco.</em></p>
+          <div class="sign">
+            <div class="signature">Rodrigo Sánchez</div>
+            <div class="s-role">Rodrigo de la IA · Director, Instituto de la IA</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="edge left" id="edgeLeft" aria-hidden="true"></div>
+      <div class="edge right" id="edgeRight" aria-hidden="true"></div>
+    </div>
+
+    <button class="side-arrow" id="sideNext" aria-label="Página siguiente">›</button>
+  </div>
+
+  <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+
+  <nav class="controls" aria-label="Navegación del dossier">
+    <button class="nav-btn" id="btnPrev">‹ <span class="nb-label">Anterior</span></button>
+    <div class="mid">
+      <div class="dots" id="dots" role="tablist" aria-label="Ir a la página"></div>
+      <div class="counter" aria-live="polite">Página <strong id="cCur">1</strong> de 10</div>
+    </div>
+    <button class="nav-btn" id="btnNext"><span class="nb-label">Siguiente</span> ›</button>
+  </nav>
+  <p class="hint">Usa las flechas, las teclas ← →, haz clic en los bordes de la página o desliza para hojear.</p>
+</div>
+
+<div class="mobilebar">
+  <a href="https://wa.me/523339547736?text=Hola%2C%20quiero%20apartar%20mi%20lugar%20en%20el%20Diplomado%20IA%20Lab%20(edici%C3%B3n%20marzo%202027)." target="_blank" rel="noopener">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
+    Apartar por WhatsApp
+  </a>
+  <span class="mb-count"><span id="mbCur">1</span> / 10</span>
+</div>
+
+<script>
+(function(){
+  var pages = Array.prototype.slice.call(document.querySelectorAll('.page'));
+  var TOTAL = pages.length;
+  var cur = 0, animating = false;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var btnPrev = document.getElementById('btnPrev'),
+      btnNext = document.getElementById('btnNext'),
+      sidePrev = document.getElementById('sidePrev'),
+      sideNext = document.getElementById('sideNext'),
+      bar = document.getElementById('bar'),
+      dotsWrap = document.getElementById('dots');
+
+  var dots = [];
+  for (var i = 0; i < TOTAL; i++){
+    (function(idx){
+      var b = document.createElement('button');
+      b.setAttribute('role','tab');
+      b.setAttribute('aria-label','Ir a la página ' + (idx+1));
+      b.innerHTML = '<i></i>';
+      b.addEventListener('click', function(){ goTo(idx); });
+      dotsWrap.appendChild(b);
+      dots.push(b);
+    })(i);
+  }
+
+  function sync(){
+    document.getElementById('cCur').textContent = cur + 1;
+    document.getElementById('tCur').textContent = cur + 1;
+    document.getElementById('mbCur').textContent = cur + 1;
+    bar.style.width = ((cur + 1) / TOTAL * 100) + '%';
+    btnPrev.disabled = cur === 0;
+    sidePrev.disabled = cur === 0;
+    btnNext.disabled = cur === TOTAL - 1;
+    sideNext.disabled = cur === TOTAL - 1;
+    dots.forEach(function(d, i){
+      d.classList.toggle('on', i === cur);
+      d.setAttribute('aria-selected', i === cur ? 'true' : 'false');
+    });
+  }
+
+  function goTo(idx){
+    if (idx === cur || idx < 0 || idx >= TOTAL || animating) return;
+    var dir = idx > cur ? 'next' : 'prev';
+    var from = pages[cur], to = pages[idx];
+    to.scrollTop = 0;
+    if (reduced){
+      from.classList.remove('active');
+      to.classList.add('active');
+      cur = idx; sync();
+      return;
+    }
+    animating = true;
+    to.classList.add('enter-' + dir);
+    from.classList.add('leave-' + dir);
+    window.setTimeout(function(){
+      from.classList.remove('active', 'leave-' + dir);
+      to.classList.remove('enter-' + dir);
+      to.classList.add('active');
+      animating = false;
+    }, 480);
+    cur = idx; sync();
+  }
+
+  function next(){ goTo(cur + 1); }
+  function prev(){ goTo(cur - 1); }
+
+  btnNext.addEventListener('click', next);
+  sideNext.addEventListener('click', next);
+  btnPrev.addEventListener('click', prev);
+  sidePrev.addEventListener('click', prev);
+  document.getElementById('edgeRight').addEventListener('click', next);
+  document.getElementById('edgeLeft').addEventListener('click', prev);
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight' || e.key === 'PageDown'){ next(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp'){ prev(); }
+    else if (e.key === 'Home'){ goTo(0); }
+    else if (e.key === 'End'){ goTo(TOTAL - 1); }
+  });
+
+  /* Swipe */
+  var stage = document.getElementById('stage'), tx = null, ty = null;
+  stage.addEventListener('touchstart', function(e){
+    if (e.touches.length === 1){ tx = e.touches[0].clientX; ty = e.touches[0].clientY; }
+  }, { passive:true });
+  stage.addEventListener('touchend', function(e){
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx;
+    var dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6){
+      if (dx < 0) next(); else prev();
+    }
+    tx = null; ty = null;
+  }, { passive:true });
+
+  sync();
+})();
+</script>
+<script>
+/* Datos vivos: precio, inicio, horario y cierre se leen de la landing diplomadoialab.com (misma página, "/").
+   IA Intensiva y potencIA, del panel (la misma fuente que institutodelaia.com). Si algo no responde, se queda el texto escrito. */
+(function(){
+  var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  var CORTOS = { lun:'lunes', mar:'martes', 'mié':'miércoles', mie:'miércoles', jue:'jueves', vie:'viernes', 'sáb':'sábado', sab:'sábado', dom:'domingo' };
+  var pend = 2, okLanding = false;
+  function poner(k, v){ if(!v) return; [].forEach.call(document.querySelectorAll('[data-d="'+k+'"]'), function(e){ e.textContent = v; }); }
+  function limpio(s){ return String(s || '').replace(/\s+/g,' ').trim(); }
+  function minus1(s){ return s ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+  function fin(){ if(--pend <= 0){ document.documentElement.setAttribute('data-datos', okLanding ? 'ok' : 'fallo'); } }
+  function anioDe(dia, mes){
+    var hoy = new Date(), y = hoy.getFullYear();
+    if (hoy - new Date(y, mes, dia) > 60*864e5) y++;
+    return y;
+  }
+  function conAnio(txt){
+    var m = /(\d{1,2})\s+de\s+([a-záéíóú]+)(?:\s+de\s+(\d{4}))?/i.exec(txt || '');
+    if(!m) return '';
+    var mes = MESES.indexOf(m[2].toLowerCase()); if(mes < 0) return '';
+    var y = m[3] ? +m[3] : anioDe(+m[1], mes);
+    return (+m[1]) + ' de ' + MESES[mes] + ' de ' + y;
+  }
+
+  window.setTimeout(function(){ if(!document.documentElement.hasAttribute('data-datos')) document.documentElement.setAttribute('data-datos', okLanding ? 'ok' : 'fallo'); }, 8000);
+
+  /* 1) Landing del Diplomado */
+  fetch('/?dossier=' + Math.floor(Date.now()/36e5), { cache:'no-cache' }).then(function(r){ if(!r.ok) throw 0; return r.text(); }).then(function(html){
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    var filas = {};
+    [].forEach.call(doc.querySelectorAll('div'), function(d){
+      var s = d.children;
+      if (s.length === 2 && s[0].tagName === 'SPAN' && s[1].tagName === 'SPAN') filas[limpio(s[0].textContent).toLowerCase()] = limpio(s[1].textContent);
+    });
+    var txt = limpio(doc.body ? doc.body.textContent : '');
+    var m;
+    if ((m = /\$\s?([\d,]+)\s*MXN al mes/i.exec(txt))) poner('precio', '$' + m[1]);
+    if ((m = /Total del programa:\s*\$\s?([\d,]+)/i.exec(txt))) poner('total', '$' + m[1]);
+    if ((m = /Edici[óo]n\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\s+(\d{4})/i.exec(txt))){
+      var mes = m[1].toLowerCase();
+      poner('edicion', 'Edición ' + mes + ' ' + m[2]); poner('edicion-min', 'edición ' + mes + ' ' + m[2]);
+    }
+    var ini = filas['inicio'];
+    var marca = doc.querySelector('[data-ia-inicio]');
+    var base = conAnio(marca && marca.getAttribute('data-ia-inicio') || ini);
+    if (base){
+      var p = /(\d+) de ([a-z]+) de (\d{4})/.exec(base), f = new Date(+p[3], MESES.indexOf(p[2]), +p[1]);
+      poner('inicio-largo', DIAS[f.getDay()] + ' ' + base);
+    }
+    if (filas['cierre de inscripción']) poner('cierre', conAnio(filas['cierre de inscripción']) || filas['cierre de inscripción']);
+    var ses = filas['sesiones'] || '';
+    if ((m = /\b(lun|mar|mi[ée]|jue|vie|s[áa]b|dom)[a-zéá]*\s+y\s+(lun|mar|mi[ée]|jue|vie|s[áa]b|dom)[a-zéá]*,?\s*(\d{1,2}:\d{2}\s*[–-]\s*\d{1,2}:\d{2})/i.exec(ses))){
+      var d1 = CORTOS[m[1].toLowerCase()], d2 = CORTOS[m[2].toLowerCase()];
+      if (d1 && d2) poner('dias', d1 + ' y ' + d2);
+      poner('hora', m[3].replace(/\s*[–-]\s*/, '–'));
+    }
+    var ed = (document.querySelector('[data-d="edicion-min"]') || {}).textContent || '';
+    if (ed) [].forEach.call(document.querySelectorAll('a[href*="wa.me"]'), function(a){
+      a.href = a.href.replace(/edici%C3%B3n%20[a-z]+%20\d{4}/i, encodeURIComponent(ed));
+    });
+    okLanding = true;
+  }).catch(function(){}).then(fin);
+
+  /* 2) IA Intensiva y potencIA, del panel */
+  var cb = 'iaDossierDatos' + Math.floor(Math.random()*1e6);
+  window[cb] = function(d){
+    try{
+      if (d && d.intensiva){ poner('int-inicio', conAnio(d.intensiva.fecha)); poner('int-precio', d.intensiva.precio); }
+      if (d && d.potencia){ poner('pot-inicio', conAnio(d.potencia.fecha)); poner('pot-precio', d.potencia.precio); }
+    }catch(e){}
+    fin(); try{ delete window[cb]; }catch(e){}
+  };
+  var s = document.createElement('script');
+  s.src = 'https://panel.institutodelaia.com/wp-json/ia/v1/inicios?_jsonp=' + cb + '&t=' + Math.floor(Date.now()/36e5);
+  s.onerror = fin;
+  document.head.appendChild(s);
+})();
+
+</script>
+</body>
+</html>
