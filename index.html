@@ -67,6 +67,21 @@
       .btn-solid:hover{ background:var(--indigo); color:#070d30; }
       .btn-line{ background:transparent; color:var(--plat); border-color:rgba(233,235,248,.35); }
       .btn-line:hover{ border-color:var(--indigo-2); color:#fff; }
+      /* Botón del dossier: con vida (brillo que respira siempre; destello y flecha solo con movimiento normal) */
+      .btn-dossier{ position:relative; overflow:hidden; isolation:isolate; color:#fff;
+        background:linear-gradient(135deg, rgba(124,124,255,.28), rgba(74,74,224,.18));
+        border-color:rgba(167,167,255,.75); animation:dossierGlow 2.6s ease-in-out infinite; }
+      .btn-dossier .bd-arrow{ display:inline-block; transition:transform .25s ease; }
+      .btn-dossier::after{ content:""; position:absolute; inset:-2px; z-index:-1; pointer-events:none;
+        background:linear-gradient(110deg, transparent 30%, rgba(255,255,255,.32) 50%, transparent 70%);
+        transform:translateX(-120%); animation:dossierShine 3.4s ease-in-out infinite; }
+      .btn-dossier:hover{ background:linear-gradient(135deg, rgba(124,124,255,.45), rgba(74,74,224,.3)); border-color:#fff; }
+      .btn-dossier:hover .bd-arrow{ transform:translateX(4px); }
+      @keyframes dossierGlow{ 0%,100%{ box-shadow:0 0 0 0 rgba(124,124,255,.0), 0 0 14px rgba(124,124,255,.25); }
+        50%{ box-shadow:0 0 0 5px rgba(124,124,255,.16), 0 0 30px rgba(124,124,255,.55); } }
+      @keyframes dossierShine{ 0%{ transform:translateX(-120%); } 55%,100%{ transform:translateX(120%); } }
+      @keyframes dossierNudge{ 0%,70%,100%{ transform:none; } 80%{ transform:translateX(5px); } 90%{ transform:translateX(0); } }
+      .btn-dossier .bd-arrow{ animation:dossierNudge 2.6s ease-in-out infinite; }
 
       /* ---------- nav ---------- */
       header{
@@ -564,6 +579,9 @@
         .rv{ opacity:1; transform:none; }
         /* sin crossfade del carrusel para quien pide movimiento reducido */
         .hc-slide{ transition:none !important; }
+        /* El botón del dossier solo cambia de brillo (sin desplazarse), para que siga viéndose con vida */
+        .btn.btn-dossier{ animation:dossierGlow 2.6s ease-in-out infinite !important; }
+        .btn-dossier::after{ display:none; }
       }
 
       /* ---------- responsive ---------- */
@@ -929,7 +947,7 @@
         </div>
         <div class="route-note rv">
           <p>El detalle sesión por sesión de cada módulo está en el dossier oficial del diplomado.</p>
-          <a class="btn btn-line" href="/dossier/" target="_blank" rel="noopener">Ver el dossier completo</a>
+          <a class="btn btn-line btn-dossier" href="/dossier/" target="_blank" rel="noopener">Ver el dossier completo <span class="bd-arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
